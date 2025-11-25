@@ -22,10 +22,10 @@ enum VatRate {
 }
 
 @freezed
-@HiveType(typeId: 0, adapterName: 'InvoiceAdapter')
 class Invoice with _$Invoice {
   const Invoice._(); // Required for custom methods
 
+  @HiveType(typeId: 0, adapterName: 'InvoiceAdapter')
   const factory Invoice({
     @HiveField(0) required String id,
     @HiveField(1) required String invoiceNumber,
@@ -37,6 +37,8 @@ class Invoice with _$Invoice {
     @HiveField(7) required DateTime createdAt,
     @HiveField(8) DateTime? updatedAt,
   }) = _Invoice;
+
+  factory Invoice.fromJson(Map<String, dynamic> json) => _$InvoiceFromJson(json);
 
   static double calculateGross(double net, VatRate vat) {
     return net + (net * vat.value);

@@ -14,6 +14,10 @@ T _$identity<T>(T value) => value;
 final _privateConstructorUsedError = UnsupportedError(
     'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
+Invoice _$InvoiceFromJson(Map<String, dynamic> json) {
+  return _Invoice.fromJson(json);
+}
+
 /// @nodoc
 mixin _$Invoice {
   @HiveField(0)
@@ -35,6 +39,7 @@ mixin _$Invoice {
   @HiveField(8)
   DateTime? get updatedAt => throw _privateConstructorUsedError;
 
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $InvoiceCopyWith<Invoice> get copyWith => throw _privateConstructorUsedError;
 }
@@ -202,7 +207,8 @@ class __$$InvoiceImplCopyWithImpl<$Res>
 }
 
 /// @nodoc
-
+@JsonSerializable()
+@HiveType(typeId: 0, adapterName: 'InvoiceAdapter')
 class _$InvoiceImpl extends _Invoice {
   const _$InvoiceImpl(
       {@HiveField(0) required this.id,
@@ -215,6 +221,9 @@ class _$InvoiceImpl extends _Invoice {
       @HiveField(7) required this.createdAt,
       @HiveField(8) this.updatedAt})
       : super._();
+
+  factory _$InvoiceImpl.fromJson(Map<String, dynamic> json) =>
+      _$$InvoiceImplFromJson(json);
 
   @override
   @HiveField(0)
@@ -272,6 +281,7 @@ class _$InvoiceImpl extends _Invoice {
                 other.updatedAt == updatedAt));
   }
 
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -290,6 +300,13 @@ class _$InvoiceImpl extends _Invoice {
   @pragma('vm:prefer-inline')
   _$$InvoiceImplCopyWith<_$InvoiceImpl> get copyWith =>
       __$$InvoiceImplCopyWithImpl<_$InvoiceImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$InvoiceImplToJson(
+      this,
+    );
+  }
 }
 
 abstract class _Invoice extends Invoice {
@@ -304,6 +321,8 @@ abstract class _Invoice extends Invoice {
       @HiveField(7) required final DateTime createdAt,
       @HiveField(8) final DateTime? updatedAt}) = _$InvoiceImpl;
   const _Invoice._() : super._();
+
+  factory _Invoice.fromJson(Map<String, dynamic> json) = _$InvoiceImpl.fromJson;
 
   @override
   @HiveField(0)
