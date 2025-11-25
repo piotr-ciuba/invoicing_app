@@ -6,7 +6,9 @@ import 'package:invoicing_app/core/theme/app_text_styles.dart';
 import 'package:invoicing_app/core/widgets/empty_state.dart';
 import 'package:invoicing_app/features/invoices/presentation/providers/invoice_provider.dart';
 import 'package:invoicing_app/features/invoices/presentation/providers/search_provider.dart';
+import 'package:invoicing_app/features/invoices/presentation/providers/session_invoices_provider.dart';
 import 'package:invoicing_app/features/invoices/presentation/widgets/invoice_list_item.dart';
+import 'package:invoicing_app/features/invoices/presentation/widgets/session_invoices_dialog.dart';
 
 class InvoiceListPage extends ConsumerWidget {
   const InvoiceListPage({super.key});
@@ -22,6 +24,53 @@ class InvoiceListPage extends ConsumerWidget {
         title: const Text('Faktury'),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textOnPrimary,
+        actions: [
+          // Session invoices button
+          Consumer(
+            builder: (context, ref, child) {
+              final sessionCount = ref.watch(sessionInvoicesProvider).length;
+              return Stack(
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => const SessionInvoicesDialog(),
+                      );
+                    },
+                    icon: const Icon(Icons.history),
+                    tooltip: 'Faktury z tej sesji',
+                  ),
+                  if (sessionCount > 0)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: AppColors.error,
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 18,
+                          minHeight: 18,
+                        ),
+                        child: Text(
+                          sessionCount.toString(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(60),
           child: Padding(

@@ -9,6 +9,7 @@ import 'package:invoicing_app/core/utils/validators.dart';
 import 'package:invoicing_app/core/utils/formatters.dart';
 import 'package:invoicing_app/features/invoices/data/models/invoice.dart';
 import 'package:invoicing_app/features/invoices/presentation/providers/invoice_provider.dart';
+import 'package:invoicing_app/features/invoices/presentation/providers/session_invoices_provider.dart';
 
 class InvoiceFormPage extends ConsumerStatefulWidget {
   final String? id;
@@ -128,8 +129,9 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
       final net = Formatters.parseAmount(_netAmountController.text)!;
       final gross = Invoice.calculateGross(net, _selectedVatRate);
       if (widget.id == null) {
+        final invoiceId = const Uuid().v4();
         final invoice = Invoice(
-          id: const Uuid().v4(),
+          id: invoiceId,
           invoiceNumber: _invoiceNumberController.text.trim(),
           contractorName: _contractorController.text.trim(),
           netAmount: net,
@@ -141,6 +143,7 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
         await ref
             .read(invoiceProvider.notifier)
             .addInvoice(invoice, _pickedFilePath);
+        ref.read(sessionInvoicesProvider.notifier).addInvoice(invoiceId);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Faktura została dodana')),
@@ -385,7 +388,9 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
                                   color: AppColors.surfaceVariant,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
-                                    color: AppColors.primary.withValues(alpha: 0.3),
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.3,
+                                    ),
                                   ),
                                 ),
                                 child: Row(
