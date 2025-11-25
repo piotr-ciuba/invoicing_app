@@ -30,6 +30,17 @@ dev_dependencies:
   freezed: ^2.5.2
   json_serializable: ^6.8.0
   hive_generator: ^2.0.1
+  icons_launcher: ^3.0.3
 
 flutter:
   uses-material-design: true
+
+icons_launcher:
+  image_path: "assets/images/logo.png"
+  platforms:
+    android:
+      enable: true
+      adaptive_background_color: '#3b5470'
+      adaptive_foreground_image: "assets/images/logo.png"
+    ios:
+      enable: true

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:invoicing_app/features/invoices/data/models/seed_data.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_text_styles.dart';
@@ -11,6 +12,7 @@ import 'features/invoices/presentation/providers/service_providers.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await initializeDateFormatting('pl_PL', null);
   await Hive.initFlutter();
 
   Hive.registerAdapter(InvoiceAdapter());
