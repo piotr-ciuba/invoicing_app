@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
+import 'package:go_router/go_router.dart';
 import 'package:invoicing_app/core/theme/app_colors.dart';
 import 'package:invoicing_app/core/theme/app_text_styles.dart';
 import 'package:invoicing_app/features/invoices/presentation/providers/invoice_provider.dart';
@@ -22,6 +24,7 @@ class _PdfViewerPageState extends ConsumerState<PdfViewerPage> {
   String? _errorMessage;
   int? _totalPages;
   int _currentPage = 0;
+  bool _isImage = false;
 
   @override
   void initState() {
@@ -65,9 +68,17 @@ class _PdfViewerPageState extends ConsumerState<PdfViewerPage> {
         return;
       }
 
+      // Check if file is an image
+      final fileName = fileService.getFileName(invoice.attachmentPath!);
+      final isImageFile =
+          fileName.toLowerCase().endsWith('.png') ||
+          fileName.toLowerCase().endsWith('.jpg') ||
+          fileName.toLowerCase().endsWith('.jpeg');
+
       setState(() {
         _filePath = invoice.attachmentPath;
-        _fileName = fileService.getFileName(invoice.attachmentPath!);
+        _fileName = fileName;
+        _isImage = isImageFile;
         _isLoading = false;
       });
     } catch (e) {
@@ -82,8 +93,12 @@ class _PdfViewerPageState extends ConsumerState<PdfViewerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.pop(),
+        ),
         title: Text(
-          _fileName ?? 'Podgląd PDF',
+          _fileName ?? (_isImage ? 'Podgląd obrazu' : 'Podgląd PDF'),
           style: AppTextStyles.titleMedium.copyWith(
             color: AppColors.textOnPrimary,
           ),
@@ -138,7 +153,7 @@ class _PdfViewerPageState extends ConsumerState<PdfViewerPage> {
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () => context.pop(),
                 icon: const Icon(Icons.arrow_back),
                 label: const Text('Powrót'),
               ),
@@ -152,6 +167,36 @@ class _PdfViewerPageState extends ConsumerState<PdfViewerPage> {
       return const Center(child: Text('Brak pliku do wyświetlenia'));
     }
 
+    // Display image files
+    if (_isImage) {
+      return InteractiveViewer(
+        minScale: 0.5,
+        maxScale: 4.0,
+        child: Center(
+          child: Image.file(
+            File(_filePath!),
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              return const Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.broken_image, size: 64, color: AppColors.error),
+                    SizedBox(height: 16),
+                    Text(
+                      'Błąd ładowania obrazu',
+                      style: AppTextStyles.bodyMedium,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    }
+
+    // Display PDF files
     return PDFView(
       filePath: _filePath,
       enableSwipe: true,
