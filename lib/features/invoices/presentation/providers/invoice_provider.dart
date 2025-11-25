@@ -39,21 +39,32 @@ class InvoiceNotifier extends AsyncNotifier<List<Invoice>> {
     });
   }
 
-  Future<void> updateInvoice(Invoice invoice, {String? newFilePath}) async {
+  Future<void> updateInvoice(
+    Invoice invoice, {
+    String? newFilePath,
+    bool deleteAttachment = false,
+  }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       Invoice invoiceToSave = invoice;
 
-      if (newFilePath != null) {
+      if (deleteAttachment && newFilePath == null) {
         final oldPath = invoice.attachmentPath;
         if (oldPath != null) {
           await _fileService.deleteFile(oldPath);
         }
-
+        invoiceToSave = invoice.copyWith(
+          attachmentPath: null,
+          updatedAt: DateTime.now(),
+        );
+      } else if (newFilePath != null) {
+        final oldPath = invoice.attachmentPath;
+        if (oldPath != null) {
+          await _fileService.deleteFile(oldPath);
+        }
         final permanentPath = await _fileService.copyToAppDirectory(
           newFilePath,
         );
-
         invoiceToSave = invoice.copyWith(
           attachmentPath: permanentPath,
           updatedAt: DateTime.now(),

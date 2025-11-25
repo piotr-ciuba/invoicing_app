@@ -70,7 +70,10 @@ class InvoiceListPage extends ConsumerWidget {
                   color: AppColors.error,
                 ),
                 const SizedBox(height: 16),
-                Text('Błąd ładowania faktur', style: AppTextStyles.titleMedium),
+                const Text(
+                  'Błąd ładowania faktur',
+                  style: AppTextStyles.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 Text(
                   error.toString(),
@@ -90,18 +93,15 @@ class InvoiceListPage extends ConsumerWidget {
           ),
         ),
         data: (invoices) {
-          // Show empty state if no invoices at all
           if (invoices.isEmpty) {
             return EmptyState(
               icon: Icons.receipt_long,
               title: 'Brak faktur',
               subtitle: 'Dodaj pierwszą fakturę klikając przycisk poniżej',
               actionLabel: 'Dodaj fakturę',
-              onActionPressed: () => context.go('/invoices/add'),
+              onActionPressed: () => context.push('/invoices/add'),
             );
           }
-
-          // Show empty state for search with no results
           if (searchQuery.isNotEmpty && filteredInvoices.isEmpty) {
             return EmptyState(
               icon: Icons.search_off,
@@ -109,15 +109,12 @@ class InvoiceListPage extends ConsumerWidget {
               subtitle: 'Nie znaleziono faktur pasujących do "$searchQuery"',
             );
           }
-
-          // Show list of invoices
           return RefreshIndicator(
             onRefresh: () async {
               await ref.read(invoiceProvider.notifier).loadInvoices();
             },
             child: Column(
               children: [
-                // Results count (if searching)
                 if (searchQuery.isNotEmpty)
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -140,8 +137,6 @@ class InvoiceListPage extends ConsumerWidget {
                       ],
                     ),
                   ),
-
-                // Invoice list
                 Expanded(
                   child: ListView.builder(
                     padding: const EdgeInsets.only(top: 8, bottom: 80),
@@ -158,7 +153,7 @@ class InvoiceListPage extends ConsumerWidget {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go('/invoices/add'),
+        onPressed: () => context.push('/invoices/add'),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textOnPrimary,
         icon: const Icon(Icons.add),

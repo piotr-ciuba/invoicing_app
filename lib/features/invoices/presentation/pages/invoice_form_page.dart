@@ -30,6 +30,7 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
   String? _currentFileName;
   bool _isLoading = false;
   Invoice? _existingInvoice;
+  bool _deleteAttachment = false;
 
   @override
   void initState() {
@@ -98,6 +99,7 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
         setState(() {
           _pickedFilePath = result.files.single.path;
           _currentFileName = result.files.single.name;
+          _deleteAttachment = false;
         });
       }
     } catch (e) {
@@ -107,6 +109,14 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
         );
       }
     }
+  }
+
+  void _removeAttachment() {
+    setState(() {
+      _pickedFilePath = null;
+      _currentFileName = null;
+      _deleteAttachment = true;
+    });
   }
 
   Future<void> _save() async {
@@ -148,7 +158,11 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
         );
         await ref
             .read(invoiceProvider.notifier)
-            .updateInvoice(updatedInvoice, newFilePath: _pickedFilePath);
+            .updateInvoice(
+              updatedInvoice,
+              newFilePath: _pickedFilePath,
+              deleteAttachment: _deleteAttachment,
+            );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Faktura została zaktualizowana')),
@@ -376,7 +390,7 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
                                 ),
                                 child: Row(
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       Icons.insert_drive_file,
                                       color: AppColors.primary,
                                       size: 24,
@@ -406,6 +420,12 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
                                           ),
                                         ],
                                       ),
+                                    ),
+                                    IconButton(
+                                      onPressed: _removeAttachment,
+                                      icon: const Icon(Icons.close),
+                                      color: AppColors.error,
+                                      tooltip: 'Usuń załącznik',
                                     ),
                                   ],
                                 ),

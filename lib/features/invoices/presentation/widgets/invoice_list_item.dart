@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:invoicing_app/core/theme/app_colors.dart';
-import 'package:invoicing_app/core/theme/app_text_styles.dart';
-import 'package:invoicing_app/core/utils/formatters.dart';
-import 'package:invoicing_app/features/invoices/data/models/invoice.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../data/models/invoice.dart';
 
+/// List item widget for displaying invoice in list
+///
+/// Features:
+/// - Shows invoice number, contractor, amount, date
+/// - Tap to edit
+/// - PDF icon button to view attachment
+/// - Formatted currency and date display
 class InvoiceListItem extends StatelessWidget {
   final Invoice invoice;
 
@@ -16,7 +23,7 @@ class InvoiceListItem extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       elevation: 2,
       child: InkWell(
-        onTap: () => context.go('/invoices/${invoice.id}/edit'),
+        onTap: () => context.push('/invoices/${invoice.id}/edit'),
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -83,12 +90,12 @@ class InvoiceListItem extends StatelessWidget {
                       color: AppColors.primary,
                     ),
                   ),
-                  ...[
+                  if (invoice.attachmentPath != null) ...[
                     const SizedBox(height: 8),
                     // PDF button (only if attachment exists)
                     IconButton(
                       onPressed: () =>
-                          context.go('/invoices/${invoice.id}/pdf'),
+                          context.push('/invoices/${invoice.id}/pdf'),
                       icon: const Icon(Icons.picture_as_pdf),
                       color: AppColors.error,
                       tooltip: 'Podgląd PDF',
