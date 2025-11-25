@@ -32,8 +32,18 @@ final filteredInvoicesProvider = Provider<List<Invoice>>((ref) {
   return invoices.where((invoice) {
     final invoiceNumber = invoice.invoiceNumber.toLowerCase();
     final contractorName = invoice.contractorName.toLowerCase();
+    final netAmount = invoice.netAmount.toStringAsFixed(2);
+    final grossAmount = invoice.grossAmount.toStringAsFixed(2);
+    final vatRate = '${(invoice.vatRate.value * 100).toInt()}%';
+    final date =
+        '${invoice.createdAt.day.toString().padLeft(2, '0')}.${invoice.createdAt.month.toString().padLeft(2, '0')}.${invoice.createdAt.year}';
 
-    return invoiceNumber.contains(query) || contractorName.contains(query);
+    return invoiceNumber.contains(query) ||
+        contractorName.contains(query) ||
+        netAmount.contains(query) ||
+        grossAmount.contains(query) ||
+        vatRate.toLowerCase().contains(query) ||
+        date.contains(query);
   }).toList();
 });
 
