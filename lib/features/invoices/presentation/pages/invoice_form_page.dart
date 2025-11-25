@@ -74,7 +74,7 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
           _netAmountController.text = invoice.netAmount.toStringAsFixed(2);
           _selectedVatRate = invoice.vatRate;
           _grossAmountController.text = invoice.grossAmount.toStringAsFixed(2);
-          _currentFileName = invoice.attachmentPath.split('/').last;
+          _currentFileName = invoice.attachmentPath?.split('/').last;
         });
       }
     } finally {
@@ -123,13 +123,6 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
       return;
     }
 
-    if (widget.id == null && _pickedFilePath == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Wybierz załącznik')));
-      return;
-    }
-
     setState(() => _isLoading = true);
 
     try {
@@ -145,13 +138,13 @@ class _InvoiceFormPageState extends ConsumerState<InvoiceFormPage> {
           netAmount: net,
           vatRate: _selectedVatRate,
           grossAmount: gross,
-          attachmentPath: '',
+          attachmentPath: null,
           createdAt: DateTime.now(),
         );
 
         await ref
             .read(invoiceProvider.notifier)
-            .addInvoice(invoice, _pickedFilePath!);
+            .addInvoice(invoice, _pickedFilePath);
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

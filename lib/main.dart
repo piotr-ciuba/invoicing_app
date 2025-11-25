@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:invoicing_app/features/invoices/data/models/seed_data.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_text_styles.dart';
@@ -18,6 +19,14 @@ void main() async {
   final container = ProviderContainer();
   final storageService = container.read(storageServiceProvider);
   await storageService.init();
+
+  final invoices = await storageService.getAllInvoices();
+  if (invoices.isEmpty) {
+    final sampleInvoices = SeedData.getSampleInvoices();
+    for (final invoice in sampleInvoices) {
+      await storageService.saveInvoice(invoice);
+    }
+  }
 
   runApp(
     UncontrolledProviderScope(container: container, child: const InvoicerApp()),

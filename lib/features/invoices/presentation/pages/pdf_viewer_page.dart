@@ -44,9 +44,18 @@ class _PdfViewerPageState extends ConsumerState<PdfViewerPage> {
         return;
       }
 
+      // Check if invoice has attachment
+      if (invoice.attachmentPath == null) {
+        setState(() {
+          _errorMessage = 'Ta faktura nie ma załącznika';
+          _isLoading = false;
+        });
+        return;
+      }
+
       // Check if file exists
       final fileService = ref.read(fileServiceProvider);
-      final exists = await fileService.fileExists(invoice.attachmentPath);
+      final exists = await fileService.fileExists(invoice.attachmentPath!);
 
       if (!exists) {
         setState(() {
@@ -58,7 +67,7 @@ class _PdfViewerPageState extends ConsumerState<PdfViewerPage> {
 
       setState(() {
         _filePath = invoice.attachmentPath;
-        _fileName = fileService.getFileName(invoice.attachmentPath);
+        _fileName = fileService.getFileName(invoice.attachmentPath!);
         _isLoading = false;
       });
     } catch (e) {
@@ -120,7 +129,7 @@ class _PdfViewerPageState extends ConsumerState<PdfViewerPage> {
             children: [
               const Icon(Icons.error_outline, size: 64, color: AppColors.error),
               const SizedBox(height: 16),
-              Text('Błąd', style: AppTextStyles.titleMedium),
+              const Text('Błąd', style: AppTextStyles.titleMedium),
               const SizedBox(height: 8),
               Text(
                 _errorMessage!,

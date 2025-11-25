@@ -33,7 +33,7 @@ mixin _$Invoice {
   @HiveField(5)
   double get grossAmount => throw _privateConstructorUsedError;
   @HiveField(6)
-  String get attachmentPath => throw _privateConstructorUsedError;
+  String? get attachmentPath => throw _privateConstructorUsedError;
   @HiveField(7)
   DateTime get createdAt => throw _privateConstructorUsedError;
   @HiveField(8)
@@ -56,7 +56,7 @@ abstract class $InvoiceCopyWith<$Res> {
       @HiveField(3) double netAmount,
       @HiveField(4) VatRate vatRate,
       @HiveField(5) double grossAmount,
-      @HiveField(6) String attachmentPath,
+      @HiveField(6) String? attachmentPath,
       @HiveField(7) DateTime createdAt,
       @HiveField(8) DateTime? updatedAt});
 }
@@ -80,7 +80,7 @@ class _$InvoiceCopyWithImpl<$Res, $Val extends Invoice>
     Object? netAmount = null,
     Object? vatRate = null,
     Object? grossAmount = null,
-    Object? attachmentPath = null,
+    Object? attachmentPath = freezed,
     Object? createdAt = null,
     Object? updatedAt = freezed,
   }) {
@@ -109,10 +109,10 @@ class _$InvoiceCopyWithImpl<$Res, $Val extends Invoice>
           ? _value.grossAmount
           : grossAmount // ignore: cast_nullable_to_non_nullable
               as double,
-      attachmentPath: null == attachmentPath
+      attachmentPath: freezed == attachmentPath
           ? _value.attachmentPath
           : attachmentPath // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -139,7 +139,7 @@ abstract class _$$InvoiceImplCopyWith<$Res> implements $InvoiceCopyWith<$Res> {
       @HiveField(3) double netAmount,
       @HiveField(4) VatRate vatRate,
       @HiveField(5) double grossAmount,
-      @HiveField(6) String attachmentPath,
+      @HiveField(6) String? attachmentPath,
       @HiveField(7) DateTime createdAt,
       @HiveField(8) DateTime? updatedAt});
 }
@@ -161,7 +161,7 @@ class __$$InvoiceImplCopyWithImpl<$Res>
     Object? netAmount = null,
     Object? vatRate = null,
     Object? grossAmount = null,
-    Object? attachmentPath = null,
+    Object? attachmentPath = freezed,
     Object? createdAt = null,
     Object? updatedAt = freezed,
   }) {
@@ -190,10 +190,10 @@ class __$$InvoiceImplCopyWithImpl<$Res>
           ? _value.grossAmount
           : grossAmount // ignore: cast_nullable_to_non_nullable
               as double,
-      attachmentPath: null == attachmentPath
+      attachmentPath: freezed == attachmentPath
           ? _value.attachmentPath
           : attachmentPath // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -217,7 +217,7 @@ class _$InvoiceImpl extends _Invoice {
       @HiveField(3) required this.netAmount,
       @HiveField(4) required this.vatRate,
       @HiveField(5) required this.grossAmount,
-      @HiveField(6) required this.attachmentPath,
+      @HiveField(6) this.attachmentPath,
       @HiveField(7) required this.createdAt,
       @HiveField(8) this.updatedAt})
       : super._();
@@ -245,7 +245,7 @@ class _$InvoiceImpl extends _Invoice {
   final double grossAmount;
   @override
   @HiveField(6)
-  final String attachmentPath;
+  final String? attachmentPath;
   @override
   @HiveField(7)
   final DateTime createdAt;
@@ -317,7 +317,7 @@ abstract class _Invoice extends Invoice {
       @HiveField(3) required final double netAmount,
       @HiveField(4) required final VatRate vatRate,
       @HiveField(5) required final double grossAmount,
-      @HiveField(6) required final String attachmentPath,
+      @HiveField(6) final String? attachmentPath,
       @HiveField(7) required final DateTime createdAt,
       @HiveField(8) final DateTime? updatedAt}) = _$InvoiceImpl;
   const _Invoice._() : super._();
@@ -344,7 +344,7 @@ abstract class _Invoice extends Invoice {
   double get grossAmount;
   @override
   @HiveField(6)
-  String get attachmentPath;
+  String? get attachmentPath;
   @override
   @HiveField(7)
   DateTime get createdAt;

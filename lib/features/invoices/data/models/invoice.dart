@@ -33,12 +33,13 @@ class Invoice with _$Invoice {
     @HiveField(3) required double netAmount,
     @HiveField(4) required VatRate vatRate,
     @HiveField(5) required double grossAmount,
-    @HiveField(6) required String attachmentPath,
+    @HiveField(6) String? attachmentPath,
     @HiveField(7) required DateTime createdAt,
     @HiveField(8) DateTime? updatedAt,
   }) = _Invoice;
 
-  factory Invoice.fromJson(Map<String, dynamic> json) => _$InvoiceFromJson(json);
+  factory Invoice.fromJson(Map<String, dynamic> json) =>
+      _$InvoiceFromJson(json);
 
   static double calculateGross(double net, VatRate vat) {
     return net + (net * vat.value);

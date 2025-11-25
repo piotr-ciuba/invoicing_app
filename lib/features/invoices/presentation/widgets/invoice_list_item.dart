@@ -83,17 +83,19 @@ class InvoiceListItem extends StatelessWidget {
                       color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(height: 8),
-
-                  // PDF button
-                  IconButton(
-                    onPressed: () => context.go('/invoices/${invoice.id}/pdf'),
-                    icon: const Icon(Icons.picture_as_pdf),
-                    color: AppColors.error,
-                    tooltip: 'Podgląd PDF',
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
+                  ...[
+                    const SizedBox(height: 8),
+                    // PDF button (only if attachment exists)
+                    IconButton(
+                      onPressed: () =>
+                          context.go('/invoices/${invoice.id}/pdf'),
+                      icon: const Icon(Icons.picture_as_pdf),
+                      color: AppColors.error,
+                      tooltip: 'Podgląd PDF',
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
                 ],
               ),
             ],

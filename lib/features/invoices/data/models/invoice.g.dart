@@ -67,7 +67,7 @@ class InvoiceAdapter extends TypeAdapter<_$InvoiceImpl> {
       netAmount: fields[3] as double,
       vatRate: fields[4] as VatRate,
       grossAmount: fields[5] as double,
-      attachmentPath: fields[6] as String,
+      attachmentPath: fields[6] as String?,
       createdAt: fields[7] as DateTime,
       updatedAt: fields[8] as DateTime?,
     );
@@ -120,7 +120,7 @@ _$InvoiceImpl _$$InvoiceImplFromJson(Map<String, dynamic> json) =>
       netAmount: (json['netAmount'] as num).toDouble(),
       vatRate: $enumDecode(_$VatRateEnumMap, json['vatRate']),
       grossAmount: (json['grossAmount'] as num).toDouble(),
-      attachmentPath: json['attachmentPath'] as String,
+      attachmentPath: json['attachmentPath'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: json['updatedAt'] == null
           ? null

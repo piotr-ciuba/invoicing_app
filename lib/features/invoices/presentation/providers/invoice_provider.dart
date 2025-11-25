@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoicing_app/features/invoices/data/models/invoice.dart';
-import 'package:invoicing_app/features/invoices/data/services/file_service.dart';
 import 'package:invoicing_app/features/invoices/data/services/storage_service.dart';
-import 'service_providers.dart';
+import 'package:invoicing_app/features/invoices/data/services/file_service.dart';
+import 'package:invoicing_app/features/invoices/presentation/providers/service_providers.dart';
 
 class InvoiceNotifier extends AsyncNotifier<List<Invoice>> {
   late StorageService _storage;
@@ -20,17 +20,21 @@ class InvoiceNotifier extends AsyncNotifier<List<Invoice>> {
     await future;
   }
 
-  Future<void> addInvoice(Invoice invoice, String pickedFilePath) async {
+  Future<void> addInvoice(Invoice invoice, String? pickedFilePath) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      final permanentPath = await _fileService.copyToAppDirectory(
-        pickedFilePath,
-      );
+      Invoice invoiceToSave;
 
-      final invoiceToSave = invoice.copyWith(attachmentPath: permanentPath);
+      if (pickedFilePath != null) {
+        final permanentPath = await _fileService.copyToAppDirectory(
+          pickedFilePath,
+        );
+        invoiceToSave = invoice.copyWith(attachmentPath: permanentPath);
+      } else {
+        invoiceToSave = invoice;
+      }
 
       await _storage.saveInvoice(invoiceToSave);
-
       return await _storage.getAllInvoices();
     });
   }
@@ -41,7 +45,10 @@ class InvoiceNotifier extends AsyncNotifier<List<Invoice>> {
       Invoice invoiceToSave = invoice;
 
       if (newFilePath != null) {
-        await _fileService.deleteFile(invoice.attachmentPath);
+        final oldPath = invoice.attachmentPath;
+        if (oldPath != null) {
+          await _fileService.deleteFile(oldPath);
+        }
 
         final permanentPath = await _fileService.copyToAppDirectory(
           newFilePath,
@@ -56,7 +63,6 @@ class InvoiceNotifier extends AsyncNotifier<List<Invoice>> {
       }
 
       await _storage.updateInvoice(invoiceToSave);
-
       return await _storage.getAllInvoices();
     });
   }
@@ -66,10 +72,12 @@ class InvoiceNotifier extends AsyncNotifier<List<Invoice>> {
     state = await AsyncValue.guard(() async {
       final invoice = await _storage.getInvoice(id);
       if (invoice != null) {
-        await _fileService.deleteFile(invoice.attachmentPath);
+        final filePath = invoice.attachmentPath;
+        if (filePath != null) {
+          await _fileService.deleteFile(filePath);
+        }
         await _storage.deleteInvoice(id);
       }
-
       return await _storage.getAllInvoices();
     });
   }
